@@ -71,7 +71,7 @@ Prices from the live pricing record, read 2026-10-16:
 | --- | --- | --- |
 | `apify-actor-start` | $0.00005 | Charged when the Actor starts running. Number of events charged depends on Actor memory (one event per GB, minimum one event). |
 | `company-searched` | $0.02 on the Free plan, down to $0.017 on higher Apify plans | Charged per company domain processed through the cascade |
-| `person-found` | $0.02 on the Free plan, down to $0.017 on higher Apify plans | Charged per person returned in the final dataset |
+| `person-found` | $0.004 on the Free plan, down to $0.0034 on higher Apify plans | Charged per person returned in the final dataset |
 | `email-found` | $0.04 on the Free plan, down to $0.034 on higher Apify plans | Charged when an email is discovered via Icypeas or Prospeo |
 | `email-verified` | $0.015 on the Free plan, down to $0.01275 on higher Apify plans | Charged when an email is verified through BounceBan |
 | `position-verified` | $0.015 on the Free plan, down to $0.01275 on higher Apify plans | Charged when a title is verified via AI classification |

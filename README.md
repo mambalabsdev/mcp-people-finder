@@ -6,6 +6,8 @@
 
 MCP server for the Mamba Labs [People Finder & Email Verifier](https://apify.com/mambalabs/people-finder) actor on Apify.
 
+![People Finder & Email Verifier output sample](docs/screenshots/people-finder.png)
+
 Give it a company domain, name or LinkedIn URL and it returns the people at that company who match your role, seniority and department filters, each as a structured contact record with an optional verified business email.
 
 ## Install

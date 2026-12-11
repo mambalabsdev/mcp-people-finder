@@ -43,6 +43,7 @@ Give it a company domain, name or LinkedIn URL and it returns the people at that
 | `linkedin_company_url` | string | no | Example: https://www.linkedin.com/company/stripe. Skips internal company resolution when provided. |
 | `domains` | array | no | Optional list of bare domains. Takes precedence over the single domain field. Each domain is searched independently and every output row echoes its source domain. |
 | `targetCount` | integer | no | Maximum people to return per company. Billing is per person actually returned, so a lower number is a hard cost cap. Default: 5. |
+| `prioritizeSeniority` | boolean | no | When true and a company has more matching people than targetCount, keep the most senior instead of the first found. Every row carries `seniority_rank`, 1 = most senior. Default: false. |
 | `jobTitles` | array | no | Case-insensitive substring match against the person's current title. Any match qualifies. Leave empty for no title filter. Example: VP Sales, Head of Growth |
 | `excludeJobTitles` | array | no | Case-insensitive substring match. A person matching any of these is dropped even if they matched an include. Example: intern, assistant, former |
 | `seniority` | array | no | Filter to these normalized seniority levels. Leave empty for all. |
@@ -50,7 +51,6 @@ Give it a company domain, name or LinkedIn URL and it returns the people at that
 | `countries` | array | no | ISO 3166-1 alpha-2 codes. Filters to people located in these countries. Example: US, GB, NL |
 | `includeEmails` | boolean | no | Discover a business email for each person found, using your Icypeas and/or Prospeo keys. Billed only when an email is actually returned. Turn off to build an org map cheaply. Default: true. |
 | `verifyEmails` | boolean | no | Check deliverability of each email found with BounceBan, including mailboxes behind catch-all domains. Requires a BounceBan key. Default: true. |
-| `verifyPosition` | boolean | no | Check that the person still holds the returned title at the target company, and report the reasoning. Reduces bounced outreach to people who have moved on. Default: false. |
 | `suppressLinkedInUrls` | array | no | LinkedIn profile URLs to exclude from results. Use to suppress already-contacted prospects or honor data subject removal requests. |
 | `batchSize` | integer | no | How many companies to search concurrently in batch mode. Default 5, maximum 10. Default: 5. |
 | `skipCache` | boolean | no | Results are cached for 7 days and reused on repeat lookups. Set true to force a fresh search. Default: false. |

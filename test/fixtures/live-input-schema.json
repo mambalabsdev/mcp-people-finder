@@ -38,6 +38,13 @@
       "maximum": 100,
       "editor": "number"
     },
+    "prioritizeSeniority": {
+      "title": "Most senior first",
+      "type": "boolean",
+      "description": "When on, and a company has more matching people than Max People Per Company, the most senior are kept (founder, then C-suite, VP, director, head, manager, and so on) instead of the first found. Off by default, which keeps today's order. Every row carries seniority_rank either way.",
+      "default": false,
+      "editor": "checkbox"
+    },
     "jobTitles": {
       "title": "Job Titles To Include",
       "type": "array",
@@ -115,12 +122,26 @@
       "default": true,
       "editor": "checkbox"
     },
-    "verifyPosition": {
-      "title": "Verify Position Is Current",
+    "includePhones": {
+      "title": "Find Phone Numbers",
       "type": "boolean",
-      "description": "Check that the person still holds the returned title at the target company, and report the reasoning. Reduces bounced outreach to people who have moved on.",
+      "description": "Off by default. Adds each person's verified mobile from your own Prospeo key (prospeoApiKey). Prospeo charges your account for each mobile it reveals; this actor adds no charge.",
       "default": false,
       "editor": "checkbox"
+    },
+    "onlyRecentJobChangers": {
+      "title": "Only Recent Job Changers",
+      "type": "boolean",
+      "description": "Keep only people whose search result shows they moved into the role recently: a start date inside the window, or wording such as \"recently joined\". A person with no such evidence is dropped and not charged. Costs nothing extra. Off by default.",
+      "default": false,
+      "editor": "checkbox"
+    },
+    "jobChangeWindowMonths": {
+      "title": "Job Change Window (months)",
+      "type": "string",
+      "description": "How far back a start date counts as recent, from 1 to 24 months. Default 6. Used only with Only Recent Job Changers.",
+      "default": "6",
+      "editor": "textfield"
     },
     "suppressLinkedInUrls": {
       "title": "Suppress These LinkedIn URLs",
@@ -147,7 +168,16 @@
     "serpApiKey": {
       "title": "Search API Key (optional)",
       "type": "string",
-      "description": "Serper.dev API key. Unlocks the search layer, which is the highest-coverage source of LinkedIn profile URLs. Without it this actor falls back to company website parsing only, which returns far fewer people. Get a key at https://serper.dev. You are billed by Serper for searches; this actor does not mark them up.",
+      "description": "Serper.dev API key. Unlocks the search layer, the highest-coverage source of LinkedIn profile URLs. If the key is missing, out of credits, or rejected, the layer is skipped (one call per run at most) and the website, database, and Exa layers still run. Get a key at https://serper.dev. You are billed by Serper; this actor does not mark searches up.",
+      "editor": "textfield",
+      "isSecret": true,
+      "sectionCaption": "API keys",
+      "sectionDescription": "Every key is your own and optional; each one unlocks a layer, and a missing or dead key skips that layer without failing the run. Recommended minimum: Serper plus Icypeas plus BounceBan. See the key guide in the README."
+    },
+    "serpapiApiKey": {
+      "title": "SerpAPI Key (optional, Google fallback)",
+      "type": "string",
+      "description": "SerpAPI (serpapi.com) API key. A second Google search provider, used only when the Serper layer cannot search: no Serper key, Serper out of credits, Serper key rejected, or Serper timing out. It runs the same queries and the same parsing as Serper. If both keys work, only Serper is called. Billed to you by SerpAPI per search; this actor does not mark it up.",
       "editor": "textfield",
       "isSecret": true
     },
@@ -168,7 +198,14 @@
     "icypeasApiKey": {
       "title": "Icypeas API Key (optional)",
       "type": "string",
-      "description": "Optional. Only used for the licensed-database fallback layer, which runs when the company website and public search results do not yield enough people. Leave empty to skip that layer entirely; the run still succeeds and reports any shortfall in the summary.",
+      "description": "Icypeas API key. Used twice: the licensed-database layer that finds people when the website and search layers come up short, AND the first email finder. Leave it empty and both are skipped. Get a key at https://icypeas.com. Billed to you by Icypeas; this actor does not mark it up.",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "exaApiKey": {
+      "title": "Exa API Key (optional)",
+      "type": "string",
+      "description": "Exa.ai API key. Unlocks the profile-search fallback layer: two LinkedIn profile searches per company, run only while the target count is still unmet after the database layer. A result is kept only when the company name or domain appears in the person's current position. Spend is held under the two fallback caps below. Get a key at https://exa.ai. Billed to you by Exa; this actor does not mark it up.",
       "editor": "textfield",
       "isSecret": true
     },
@@ -179,11 +216,23 @@
       "editor": "textfield",
       "isSecret": true
     },
-    "source_tag": {
-      "title": "Source Tag",
-      "type": "string",
-      "description": "Internal attribution tag set by Mamba Labs on published task examples. Not required, and nothing depends on it. Leave it empty.",
-      "editor": "hidden"
+    "fallbackMaxUsdPerCompany": {
+      "title": "Fallback spend cap per company (USD)",
+      "type": "number",
+      "description": "Most a paid fallback layer (Exa today) may spend on your own key for one company. Default 0.10. Estimated before each call and replaced by the provider's reported cost after.",
+      "editor": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 0.1
+    },
+    "fallbackMaxUsd": {
+      "title": "Fallback spend cap per run (USD)",
+      "type": "number",
+      "description": "Most paid fallback layers may spend on your own keys across the whole run. Default 2.00. When reached, fallback layers are skipped for the remaining companies and the run summary says so.",
+      "editor": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 2
     },
     "max_charge_usd": {
       "title": "Maximum charge for this run (USD)",
@@ -191,6 +240,12 @@
       "description": "Optional. The run stops before any charge that would take this run's total past this amount in USD, and every row already charged is kept. Leave it empty to rely only on the maximum cost per run set in Apify, which the actor also honors.",
       "editor": "number",
       "minimum": 0
+    },
+    "source_tag": {
+      "title": "Source Tag",
+      "type": "string",
+      "description": "Internal attribution tag set by Mamba Labs on published task examples. Not required, and nothing depends on it. Leave it empty.",
+      "editor": "hidden"
     }
   },
   "required": []

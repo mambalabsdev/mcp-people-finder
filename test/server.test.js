@@ -12,7 +12,7 @@ const pkg = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
 const TOOL_NAMES = ["find_people_and_emails"];
 const ACTOR_ID = "LEgloG7tWgQl4o6TD";
 // A copy of the live actor's input schema, taken from its latest build on
-// 2026-10-05 (test/fixtures/live-input-schema.json). Every tool parameter must
+// 2026-12-11, build 0.0.45 (test/fixtures/live-input-schema.json). Every tool parameter must
 // be an input the actor accepts, so the wrapper can never send the actor an
 // input property its schema does not have.
 const LIVE = JSON.parse(readFileSync(join(here, "fixtures", "live-input-schema.json"), "utf8"));
